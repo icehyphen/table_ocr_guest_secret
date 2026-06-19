@@ -23,6 +23,7 @@ def normalize_cell_value(text: str) -> tuple[Any, str | None, bool, str | None]:
 
     compact = raw.replace(" ", "")
     data_compact = _compact_wrapped_data(raw)
+
     if LONG_IDENTIFIER_RE.match(data_compact) and not data_compact.replace("-", "").isdigit():
         return data_compact, "@", False, None
 

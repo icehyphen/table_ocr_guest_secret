@@ -27,7 +27,7 @@ def write_excel(table: TableResult, image_path: Path, output_path: Path) -> None
     if table.cells:
         _write_cells(sheet, table)
     else:
-        sheet["A1"] = "未识别到可写入的表格文字，请确认 PaddleOCR 是否安装成功或图片是否清晰。"
+        sheet["A1"] = "未识别到可写入的表格文字，请确认 PaddleOCR 是否安装成功，或图片是否清晰。"
         sheet["A1"].fill = LOW_CONFIDENCE_FILL
         sheet["A1"].alignment = Alignment(wrap_text=True, vertical="center")
         sheet.row_dimensions[1].height = 42

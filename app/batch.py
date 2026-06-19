@@ -7,7 +7,7 @@ from tableocr.converter import convert_folder
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="tableocr batch image-to-Excel converter")
+    parser = argparse.ArgumentParser(description="批量把图片表格识别成 Excel 文件")
     parser.add_argument("--input", default="picture", help="输入图片文件夹")
     parser.add_argument("--output", default="outputs", help="输出 Excel 文件夹")
     parser.add_argument("--confidence", type=float, default=0.80, help="低置信度标黄阈值")

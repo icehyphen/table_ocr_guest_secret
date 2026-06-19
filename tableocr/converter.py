@@ -18,7 +18,9 @@ _ENGINE: PaddleOcrEngine | None = None
 
 def convert_folder(input_dir: Path, output_dir: Path, low_confidence: float = 0.80) -> list[ConversionResult]:
     images = [p for p in sorted(input_dir.iterdir()) if p.suffix.lower() in IMAGE_EXTENSIONS]
-    return [convert_image(image, output_dir, low_confidence=low_confidence) for image in images]
+    results = [convert_image(image, output_dir, low_confidence=low_confidence) for image in images]
+    _write_summary(results, output_dir)
+    return results
 
 
 def convert_image(image_path: Path, output_dir: Path, low_confidence: float = 0.80) -> ConversionResult:
@@ -36,14 +38,14 @@ def convert_image(image_path: Path, output_dir: Path, low_confidence: float = 0.
             if table is None:
                 table = build_table_from_ocr(boxes, low_confidence=low_confidence)
             if preprocessed.rotation:
-                table.message = f"rotated {preprocessed.rotation} degrees. {table.message}".strip()
+                table.message = f"已自动旋转 {preprocessed.rotation} 度。{table.message}".strip()
         except OcrUnavailable as exc:
             table = TableResult(cells=[], rows=0, cols=0, message=str(exc), needs_review=True)
         except Exception as exc:
-            table = TableResult(cells=[], rows=0, cols=0, message=f"OCR failed: {exc}", needs_review=True)
+            table = TableResult(cells=[], rows=0, cols=0, message=f"OCR 运行失败：{exc}", needs_review=True)
 
         write_excel(table, image_path, output_path)
-        message = table.message or ("generated, yellow cells need review." if table.needs_review else "generated.")
+        message = table.message or ("已生成，黄色单元格需要复核。" if table.needs_review else "已生成。")
         return ConversionResult(
             image_path=image_path,
             output_path=output_path,
@@ -60,3 +62,27 @@ def _get_engine() -> PaddleOcrEngine:
     if _ENGINE is None:
         _ENGINE = PaddleOcrEngine()
     return _ENGINE
+
+
+def _write_summary(results: list[ConversionResult], output_dir: Path) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    lines = ["文件名,状态,是否需复核,输出文件,说明"]
+    for result in results:
+        status = "成功" if result.ok else "失败"
+        review = "是" if result.needs_review else "否"
+        lines.append(
+            ",".join(
+                [
+                    _csv(result.image_path.name),
+                    _csv(status),
+                    _csv(review),
+                    _csv(str(result.output_path)),
+                    _csv(result.message),
+                ]
+            )
+        )
+    (output_dir / "_识别结果清单.csv").write_text("\n".join(lines), encoding="utf-8-sig")
+
+
+def _csv(value: str) -> str:
+    return '"' + value.replace('"', '""').replace("\r", " ").replace("\n", " ") + '"'

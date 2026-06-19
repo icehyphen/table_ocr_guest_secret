@@ -73,7 +73,7 @@ def build_grid_table(image: Image.Image, boxes: list[OcrBox], low_confidence: fl
             existing.number_format = number_format
         existing.confidence = min(existing.confidence, box.confidence)
         existing.needs_review = existing.needs_review or low or conversion_review
-        existing.note = existing.note or note or ("low OCR confidence" if low else None)
+        existing.note = existing.note or note or ("OCR 置信度较低" if low else None)
 
     column_widths = [max(8.0, min(34.0, (x_lines[i + 1] - x_lines[i]) / 8.0)) for i in range(cols)]
     row_heights = [max(18.0, min(42.0, (y_lines[i + 1] - y_lines[i]) * 0.75)) for i in range(rows)]
@@ -84,7 +84,7 @@ def build_grid_table(image: Image.Image, boxes: list[OcrBox], low_confidence: fl
         column_widths=column_widths,
         row_heights=row_heights,
         needs_review=any(cell.needs_review for cell in cells.values()),
-        message="restored table from detected grid lines.",
+        message="已按检测到的表格线恢复表格。",
     )
 
 

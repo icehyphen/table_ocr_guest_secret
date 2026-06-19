@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import queue
 import threading
 import tkinter as tk
@@ -15,9 +16,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 class App(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
-        self.title("tableocr")
-        self.geometry("860x560")
-        self.minsize(760, 480)
+        self.title("tableocr 图片表格识别")
+        self.geometry("900x580")
+        self.minsize(780, 500)
 
         self.input_dir = tk.StringVar(value=str(PROJECT_ROOT / "picture"))
         self.output_dir = tk.StringVar(value=str(PROJECT_ROOT / "outputs"))
@@ -32,7 +33,7 @@ class App(tk.Tk):
         root = ttk.Frame(self, padding=16)
         root.pack(fill=tk.BOTH, expand=True)
 
-        title = ttk.Label(root, text="tableocr", font=("Microsoft YaHei UI", 16, "bold"))
+        title = ttk.Label(root, text="tableocr 图片表格识别", font=("Microsoft YaHei UI", 16, "bold"))
         title.pack(anchor=tk.W)
 
         form = ttk.Frame(root)
@@ -59,9 +60,9 @@ class App(tk.Tk):
         self.table.heading("file", text="图片")
         self.table.heading("status", text="状态")
         self.table.heading("message", text="说明")
-        self.table.column("file", width=260, anchor=tk.W)
+        self.table.column("file", width=280, anchor=tk.W)
         self.table.column("status", width=110, anchor=tk.CENTER)
-        self.table.column("message", width=440, anchor=tk.W)
+        self.table.column("message", width=470, anchor=tk.W)
         self.table.pack(fill=tk.BOTH, expand=True)
 
         yscroll = ttk.Scrollbar(self.table, orient=tk.VERTICAL, command=self.table.yview)
@@ -81,13 +82,12 @@ class App(tk.Tk):
     def _open_output(self) -> None:
         output = Path(self.output_dir.get())
         output.mkdir(parents=True, exist_ok=True)
-        import os
-
         os.startfile(output)
 
     def _start(self) -> None:
         if self._worker and self._worker.is_alive():
             return
+
         input_dir = Path(self.input_dir.get())
         output_dir = Path(self.output_dir.get())
         if not input_dir.exists():
@@ -129,7 +129,7 @@ class App(tk.Tk):
                     self.table.item(str(image), values=(Path(image).name, status, message))
                 elif kind == "done":
                     self.start_button.configure(state=tk.NORMAL)
-                    self.status_text.set("转换完成。标记为“需复核”的文件请打开 Excel 检查黄色单元格。")
+                    self.status_text.set("转换完成。标记为“需复核”的文件，请打开 Excel 检查黄色单元格。")
         except queue.Empty:
             pass
         self.after(150, self._drain_queue)
