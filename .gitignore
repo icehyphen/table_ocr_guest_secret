@@ -1,0 +1,24 @@
+# Local Python environment
+.venv/
+__pycache__/
+*.py[cod]
+
+# PaddleOCR downloaded models and caches
+.paddle_cache/
+models/*
+!models/.gitkeep
+
+# Vendored local PaddleOCR source copy.
+# install.ps1 falls back to installing paddleocr from pip when this folder is absent.
+PaddleOCR-2.7.5/
+
+# User inputs and generated Excel outputs
+picture/*
+outputs/*
+outputs_test/
+!picture/.gitkeep
+!outputs/.gitkeep
+
+# Temporary verification artifacts
+*.log
+~$*.xlsx
