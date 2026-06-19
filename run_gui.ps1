@@ -8,6 +8,13 @@ if (-not (Test-Path $Python)) {
     exit 1
 }
 
+& $Python -c "import cryptography" 2>$null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Installing required license component..."
+    & $Python -m pip install "cryptography>=42.0.0" --default-timeout 120
+    if ($LASTEXITCODE -ne 0) { throw "License component installation failed. Check your network, run .\install.ps1, then restart." }
+}
+
 $env:PADDLE_HOME = "models\paddleocr"
 $env:PPOCR_HOME = "models\paddleocr"
 $env:PADDLEOCR_HOME = "models\paddleocr"

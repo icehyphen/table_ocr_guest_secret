@@ -4,9 +4,15 @@ import argparse
 from pathlib import Path
 
 from tableocr.converter import convert_folder
+from tableocr.licensing import device_code, verify_license
 
 
 def main() -> int:
+    license_status = verify_license()
+    if not license_status.valid:
+        print(f"授权不可用：{license_status.message}")
+        print(f"本机设备码：{device_code()}")
+        return 3
     parser = argparse.ArgumentParser(description="批量把图片表格识别成 Excel 文件")
     parser.add_argument("--input", default="picture", help="输入图片文件夹")
     parser.add_argument("--output", default="outputs", help="输出 Excel 文件夹")

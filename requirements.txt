@@ -16,3 +16,4 @@ lxml
 premailer
 attrdict
 pyyaml
+cryptography>=42.0.0

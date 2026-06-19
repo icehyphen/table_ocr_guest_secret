@@ -8,6 +8,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from tableocr.converter import IMAGE_EXTENSIONS, convert_image
+from tableocr.licensing import device_code, save_license, verify_license
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,14 @@ class App(tk.Tk):
 
         self._build_ui()
         self.after(150, self._drain_queue)
+        self.after(0, self._enforce_license)
+
+    def _enforce_license(self) -> None:
+        status = verify_license()
+        if status.valid:
+            return
+        ActivationDialog(self, status.message)
+
 
     def _build_ui(self) -> None:
         root = ttk.Frame(self, padding=16)
@@ -133,6 +142,55 @@ class App(tk.Tk):
         except queue.Empty:
             pass
         self.after(150, self._drain_queue)
+
+
+class ActivationDialog(tk.Toplevel):
+    def __init__(self, app: App, reason: str) -> None:
+        super().__init__(app)
+        self.app = app
+        self.token = tk.StringVar()
+        self.title("tableocr 激活")
+        self.geometry("650x360")
+        self.resizable(False, False)
+        self.protocol("WM_DELETE_WINDOW", self._quit)
+        self.transient(app)
+        self.grab_set()
+        self.lift()
+        self.focus_force()
+        root = ttk.Frame(self, padding=18)
+        root.pack(fill=tk.BOTH, expand=True)
+        ttk.Label(root, text="需要有效授权码才能使用", font=("Microsoft YaHei UI", 15, "bold")).pack(anchor=tk.W)
+        ttk.Label(root, text=reason, foreground="#a33").pack(anchor=tk.W, pady=(6, 14))
+        ttk.Label(root, text="请将以下设备码发送给软件提供方：").pack(anchor=tk.W)
+        code = ttk.Entry(root, width=72)
+        code.insert(0, device_code())
+        code.configure(state="readonly")
+        code.pack(fill=tk.X, pady=(5, 14))
+        ttk.Button(root, text="复制设备码", command=self._copy_device_code).pack(anchor=tk.W, pady=(0, 10))
+        ttk.Label(root, text="收到的授权码：").pack(anchor=tk.W)
+        ttk.Entry(root, textvariable=self.token).pack(fill=tk.X, pady=(5, 14))
+        actions = ttk.Frame(root); actions.pack(anchor=tk.W)
+        ttk.Button(actions, text="激活", command=self._activate).pack(side=tk.LEFT)
+        ttk.Button(actions, text="退出", command=self._quit).pack(side=tk.LEFT, padx=(8, 0))
+
+    def _activate(self) -> None:
+        status = save_license(self.token.get())
+        if not status.valid:
+            messagebox.showerror("激活失败", status.message, parent=self)
+            return
+        messagebox.showinfo("激活成功", status.message, parent=self)
+        self.grab_release()
+        self.destroy()
+        self.app.deiconify()
+
+    def _copy_device_code(self) -> None:
+        self.clipboard_clear()
+        self.clipboard_append(device_code())
+        messagebox.showinfo("已复制", "设备码已复制到剪贴板。", parent=self)
+
+    def _quit(self) -> None:
+        self.grab_release()
+        self.app.destroy()
 
 
 def main() -> None:

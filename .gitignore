@@ -22,3 +22,6 @@ outputs_test/
 # Temporary verification artifacts
 *.log
 ~$*.xlsx
+
+# Administrator-only licence signing key. Never distribute it.
+.license_keys/
